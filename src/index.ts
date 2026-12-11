@@ -1,6 +1,6 @@
 import PostalMime from "postal-mime";
 import { EmailMessage } from "cloudflare:email";
-import { createRemoteJWKSet, jwtVerify } from "jose";
+import { sessaoAtual, entrar, definirPassword, terminarSessao, cookieSessao, cookieApagar } from "./auth";
 import { lerRelatorio } from "./parse";
 import { guardarRelatorio, registarImportacao, datasDisponiveis, montarResumo, serieDiaria } from "./dados";
 import { emailResumo } from "./resumo-email";
@@ -13,9 +13,6 @@ export interface Env {
   RESUMO_PARA?: string;           // destinatários do email diário, separados por vírgula
   RESUMO_DE?: string;             // remetente do email diário (ex.: resumo@dominio)
   SITE_URL?: string;
-  ACCESS_TEAM?: string;           // <equipa>.cloudflareaccess.com
-  ACCESS_AUD?: string;            // "Application Audience (AUD) Tag" da aplicação Access
-  DEV?: string;                   // "1" só em desenvolvimento local: desliga a verificação de login
 }
 
 const json = (d: unknown, status = 200) => new Response(JSON.stringify(d), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
@@ -23,19 +20,44 @@ const lista = (s?: string) => (s ?? "").split(",").map((x) => x.trim().toLowerCa
 const eExcel = (nome: string) => /\.xlsx?$/i.test(nome);
 const MAX_BYTES = 5 * 1024 * 1024;
 
-let jwks: ReturnType<typeof createRemoteJWKSet> | null = null;
-async function utilizador(req: Request, env: Env): Promise<string | null> {
-  if (env.DEV === "1") return "dev@local";
-  if (!env.ACCESS_TEAM || !env.ACCESS_AUD) return null;
-  const token = req.headers.get("cf-access-jwt-assertion");
-  if (!token) return null;
-  jwks ??= createRemoteJWKSet(new URL(`https://${env.ACCESS_TEAM}/cdn-cgi/access/certs`));
-  try {
-    const { payload } = await jwtVerify(token, jwks, { issuer: `https://${env.ACCESS_TEAM}`, audience: env.ACCESS_AUD });
-    return typeof payload.email === "string" ? payload.email : null;
-  } catch {
-    return null;
+// Páginas e ficheiros que se podem abrir sem sessão (o login e a definição de password).
+const PUBLICOS = new Set(["/login", "/login.html", "/definir", "/definir.html", "/login.js", "/definir.js", "/estilo.css", "/icone.svg", "/manifest.webmanifest", "/favicon.ico"]);
+const ipDe = (req: Request) => req.headers.get("cf-connecting-ip") ?? "local";
+
+async function corpoJson(req: Request): Promise<Record<string, unknown>> {
+  try { const d = await req.json(); return d && typeof d === "object" ? (d as Record<string, unknown>) : {}; } catch { return {}; }
+}
+
+/** Login, logout e definição de password. Devolve null se não for uma destas rotas. */
+async function rotasLogin(req: Request, env: Env, url: URL): Promise<Response | null> {
+  const seguro = url.protocol === "https:";
+  if (req.method !== "POST") return null;
+  // Pedidos POST só da própria página (proteção contra CSRF).
+  const origem = req.headers.get("origin");
+  if (["/api/login", "/api/definir", "/api/sair"].includes(url.pathname) && origem && origem !== url.origin) return json({ erro: "Origem inválida" }, 403);
+  if (url.pathname === "/api/login") {
+    const d = await corpoJson(req);
+    const r = await entrar(env.DB, d.utilizador, d.password, ipDe(req));
+    if (!r.ok) return json({ erro: r.erro }, r.status);
+    const resp = json({ ok: true, nome: r.nome });
+    resp.headers.append("set-cookie", cookieSessao(r.token, seguro));
+    return resp;
   }
+  if (url.pathname === "/api/definir") {
+    const d = await corpoJson(req);
+    const r = await definirPassword(env.DB, d.convite, d.password, ipDe(req));
+    if (!r.ok) return json({ erro: r.erro }, r.status);
+    const resp = json({ ok: true, nome: r.nome });
+    resp.headers.append("set-cookie", cookieSessao(r.token, seguro));
+    return resp;
+  }
+  if (url.pathname === "/api/sair") {
+    await terminarSessao(env.DB, req);
+    const resp = json({ ok: true });
+    resp.headers.append("set-cookie", cookieApagar(seguro));
+    return resp;
+  }
+  return null;
 }
 
 async function importar(env: Env, dados: ArrayBuffer, nome: string, origem: string, remetente: string | null) {
@@ -53,9 +75,9 @@ async function importar(env: Env, dados: ArrayBuffer, nome: string, origem: stri
   }
 }
 
-async function api(req: Request, env: Env, url: URL): Promise<Response> {
+async function api(req: Request, env: Env, url: URL, eu: string): Promise<Response> {
   const p = url.pathname;
-  if (p === "/api/eu") return json({ email: await utilizador(req, env) });
+  if (p === "/api/eu") return json({ nome: eu });
   if (p === "/api/datas") return json(await datasDisponiveis(env.DB));
   if (p === "/api/resumo") {
     const datas = await datasDisponiveis(env.DB);
@@ -77,7 +99,7 @@ async function api(req: Request, env: Env, url: URL): Promise<Response> {
     for (const f of form.getAll("ficheiros")) {
       if (typeof f === "string") continue;
       if (!eExcel(f.name)) { out.push({ ok: false, ficheiro: f.name, mensagem: "Não é um ficheiro Excel" }); continue; }
-      out.push(await importar(env, await f.arrayBuffer(), f.name, "upload", await utilizador(req, env)));
+      out.push(await importar(env, await f.arrayBuffer(), f.name, "upload", eu));
     }
     return json(out);
   }
@@ -87,12 +109,26 @@ async function api(req: Request, env: Env, url: URL): Promise<Response> {
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
-    // Tudo atrás do Cloudflare Access; a API volta a verificar o token por segurança.
+    const login = await rotasLogin(req, env, url);
+    if (login) return login;
+    const eu = await sessaoAtual(env.DB, req);
     if (url.pathname.startsWith("/api/")) {
-      if (!(await utilizador(req, env))) return json({ erro: "Sem sessão" }, 401);
-      return api(req, env, url);
+      if (!eu) return json({ erro: "Sem sessão" }, 401);
+      return api(req, env, url, eu);
     }
-    return env.ASSETS.fetch(req);
+    if (!eu && !PUBLICOS.has(url.pathname)) {
+      const destino = url.pathname === "/" ? "" : `?voltar=${encodeURIComponent(url.pathname)}`;
+      return Response.redirect(`${url.origin}/login${destino}`, 302);
+    }
+    if (eu && (url.pathname === "/login" || url.pathname === "/login.html")) return Response.redirect(`${url.origin}/`, 302);
+    const resp = await env.ASSETS.fetch(req);
+    // Páginas com dados não ficam em cache partilhada.
+    if (!PUBLICOS.has(url.pathname)) {
+      const r = new Response(resp.body, resp);
+      r.headers.set("cache-control", "private, no-store");
+      return r;
+    }
+    return resp;
   },
 
   /** Emails recebidos em vendas@dominio: importa os Excel em anexo se o remetente estiver autorizado. */

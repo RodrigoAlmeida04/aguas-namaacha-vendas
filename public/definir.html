@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b5cad">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/icone.svg">
+<title>Definir password · Vendas SAM + GES20</title>
+<link rel="stylesheet" href="/estilo.css">
+<script src="/definir.js" defer></script>
+</head>
+<body class="entrada">
+<main>
+  <form id="form" class="cartao caixa-login">
+    <img src="/icone.svg" alt="" width="48" height="48">
+    <h1>Escolhe a tua password</h1>
+    <p class="nota">Pelo menos 10 caracteres. Depois entras logo no site e ficas com sessão aberta 30 dias neste aparelho.</p>
+    <label class="campo">Nova password
+      <input id="password" type="password" autocomplete="new-password" minlength="10" required>
+    </label>
+    <label class="campo">Repete a password
+      <input id="repetir" type="password" autocomplete="new-password" minlength="10" required>
+    </label>
+    <p id="erro" class="erro-msg" role="alert" hidden></p>
+    <button type="submit" id="botao">Guardar e entrar</button>
+  </form>
+</main>
+</body>
+</html>

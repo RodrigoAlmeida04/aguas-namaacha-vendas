@@ -161,3 +161,8 @@ async function iniciar() {
   await carregar(datas[0]);
 }
 iniciar();
+
+document.querySelector('#sair')?.addEventListener('click', async () => {
+  await fetch('/api/sair', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
+  location.replace('/login');
+});

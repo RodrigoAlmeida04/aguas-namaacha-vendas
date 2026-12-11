@@ -4,7 +4,7 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
-  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
   "d1_databases": [
     { "binding": "DB", "database_name": "vendas", "database_id": "f26506fd-4dbf-4f5e-91c7-22cc26f40c13", "migrations_dir": "migrations" }
   ],
@@ -15,8 +15,6 @@
     "REMETENTES_AUTORIZADOS": "malfeu@ges20.co.mz,jalmeida@sam.co.mz",
     "RESUMO_PARA": "",
     "RESUMO_DE": "resumo@vendas-namaacha.com",
-    "SITE_URL": "https://vendas-namaacha.com",
-    "ACCESS_TEAM": "tight-hat-b62c.cloudflareaccess.com",
-    "ACCESS_AUD": "7a06a36a674ec024263f47ef8e8c28f4d493e04d74f370546fca308549db5078"
+    "SITE_URL": "https://vendas-namaacha.com"
   }
 }

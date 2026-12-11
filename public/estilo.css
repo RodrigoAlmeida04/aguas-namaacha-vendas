@@ -28,3 +28,12 @@ thead th{color:var(--muted);font-weight:600;background:#fafbfc}
 tr.total td{font-weight:700}
 .resultado{margin:6px 0;padding:8px 10px;border-radius:8px;background:#eef6ee}
 .resultado.erro{background:#fdecea}
+body.entrada{min-height:100vh;display:flex;align-items:center;justify-content:center}
+body.entrada main{width:100%;max-width:380px}
+.caixa-login{display:flex;flex-direction:column;gap:14px}
+.caixa-login h1{font-size:20px}
+.caixa-login input{font:inherit;padding:10px 12px;border:1px solid var(--linha);border-radius:8px;color:var(--fg);font-size:16px}
+.caixa-login button{padding:12px;font-size:16px}
+.caixa-login button:disabled{opacity:.6;cursor:default}
+.erro-msg{background:#fdecea;color:var(--mau);padding:8px 10px;border-radius:8px;margin:0;font-size:14px}
+.sair{background:none;border:0;padding:0;color:var(--azul);text-decoration:underline;cursor:pointer;font-size:inherit}

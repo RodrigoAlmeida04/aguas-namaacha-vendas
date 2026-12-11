@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b5cad">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icone.svg">
+<title>Entrar · Vendas SAM + GES20</title>
+<link rel="stylesheet" href="/estilo.css">
+<script src="/login.js" defer></script>
+</head>
+<body class="entrada">
+<main>
+  <form id="form" class="cartao caixa-login">
+    <img src="/icone.svg" alt="" width="48" height="48">
+    <h1>Vendas SAM + GES20</h1>
+    <p class="nota">Entra com o teu utilizador e password.</p>
+    <label class="campo">Utilizador
+      <input id="utilizador" name="utilizador" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+    </label>
+    <label class="campo">Password
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+    </label>
+    <p id="erro" class="erro-msg" role="alert" hidden></p>
+    <button type="submit" id="botao">Entrar</button>
+    <p class="nota">Esqueceste a password? Pede ao Rodrigo um link novo.</p>
+  </form>
+</main>
+</body>
+</html>

@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "deploy": "wrangler d1 migrations apply vendas --remote && wrangler deploy",
-    "dev": "wrangler dev --local --var DEV:1",
+    "dev": "wrangler dev --local",
+    "convite": "node scripts/convite.mjs",
     "test": "vitest run",
     "check": "tsc"
   },
@@ -21,7 +22,6 @@
     "wrangler": "^4.173.1"
   },
   "dependencies": {
-    "jose": "^6.3.1",
     "postal-mime": "^4.2.1",
     "xlsx": "^0.18.5"
   }

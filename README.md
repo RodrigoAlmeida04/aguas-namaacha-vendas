@@ -8,7 +8,7 @@ Site que recebe todos os dias os relatórios «Vendas por Artigo» do Primavera 
 2. O Cloudflare Email Routing entrega esse email ao Worker (`src/index.ts`, função `email`). Só remetentes em `REMETENTES_AUTORIZADOS` são aceites.
 3. `src/parse.ts` lê cada Excel: empresa, período, artigos (Qtd, V. Bruto, Descontos, V. Líquido) e confirma que a soma bate com o «Total Geral».
 4. Os dados ficam na base D1 (`schema.sql`). O valor do dia é a diferença entre o acumulado do dia e o do envio anterior (`src/dados.ts`). Lançamentos atrasados aparecem no dia em que entram.
-5. O dashboard (`public/`) mostra os números. Quem entra passa pelo Cloudflare Access (código por email, sem password).
+5. O dashboard (`public/`) mostra os números. Para entrar é preciso utilizador e password (login próprio do site, `src/auth.ts`): passwords cifradas com PBKDF2, sessão de 30 dias em cookie, bloqueio de 15 minutos após 5 tentativas falhadas.
 6. Às 06:00 de Maputo (04:00 UTC) o Worker envia o resumo por email (`src/resumo-email.ts`).
 
 Se o email falhar, os Excel podem ser carregados à mão em `/carregar.html`.
@@ -33,7 +33,7 @@ Os testes com os Excel reais esperam os ficheiros `SAM_2026.xls`, `SAM_2025.xls`
 3. Base D1 `vendas` criada; o `database_id` está em `wrangler.jsonc`.
 4. Workers & Pages → Import a repository, com o deploy command `npm run deploy` (aplica as migrações em `migrations/` e publica). Cada push para `main` publica de novo.
 5. Ligar o Worker ao domínio (ex.: `vendas.<domínio>`).
-6. **Login:** Zero Trust → Access → Applications → Self-hosted para `vendas.<domínio>`, política «Allow» com os emails autorizados, método «One-time PIN». Copiar o AUD tag para `ACCESS_AUD` e `<equipa>.cloudflareaccess.com` para `ACCESS_TEAM`.
+6. **Contas:** `npm run convite -- <nome> --remote` cria o utilizador (ou repõe a password) e mostra um link de uso único, válido 7 dias, para a pessoa escolher a password. Sem `wrangler` no computador, o mesmo SQL pode ser corrido na consola do D1 no dashboard do Cloudflare. Para tirar o acesso a alguém: `DELETE FROM utilizadores WHERE nome = '<nome>';`
 7. **Receber Excel:** Email Routing → regra `vendas@<domínio>` → «Send to a Worker» → este Worker.
 8. **Email diário:** em Email Routing, verificar os endereços de destino; preencher `RESUMO_PARA`, `RESUMO_DE` (ex.: `resumo@<domínio>`) e `SITE_URL`.
 9. Carregar uma vez os Excel do ano anterior, para haver comparação.
