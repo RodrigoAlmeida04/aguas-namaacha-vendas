@@ -41,12 +41,12 @@ export function validarPassword(p: unknown): string | null {
   return null;
 }
 
-async function bloqueado(db: D1Database, chave: string): Promise<boolean> {
+export async function bloqueado(db: D1Database, chave: string): Promise<boolean> {
   const r = await db.prepare(`SELECT bloqueado_ate FROM tentativas WHERE chave = ?`).bind(chave).first<{ bloqueado_ate: string | null }>();
   return !!r?.bloqueado_ate && r.bloqueado_ate > iso(agora());
 }
 
-async function falhou(db: D1Database, chave: string) {
+export async function falhou(db: D1Database, chave: string) {
   const max = chave.startsWith("ip:") ? MAX_FALHAS_IP : MAX_FALHAS;
   const ate = iso(new Date(Date.now() + BLOQUEIO_MIN * 60_000));
   await db.prepare(
@@ -127,4 +127,12 @@ export async function definirPassword(db: D1Database, convite: unknown, password
     db.prepare(`DELETE FROM tentativas WHERE chave = ?`).bind(`u:${u.nome}`),
   ]);
   return { ok: true, token: await criarSessao(db, u.nome), nome: u.nome };
+}
+
+/** Verifica a chave do envio automático (cabeçalho "Authorization: Bearer <chave>"). Só o SHA-256 da chave está guardado no D1. */
+export async function chaveValida(db: D1Database, req: Request): Promise<string | null> {
+  const m = /^Bearer\s+(\S{32,200})$/i.exec(req.headers.get("authorization") ?? "");
+  if (!m) return null;
+  const r = await db.prepare(`SELECT descricao FROM chaves_importacao WHERE hash = ?`).bind(await sha256(m[1])).first<{ descricao: string }>();
+  return r?.descricao ?? null;
 }

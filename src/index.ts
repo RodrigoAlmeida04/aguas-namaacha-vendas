@@ -1,6 +1,6 @@
 import PostalMime from "postal-mime";
 import { EmailMessage } from "cloudflare:email";
-import { sessaoAtual, entrar, definirPassword, terminarSessao, cookieSessao, cookieApagar } from "./auth";
+import { sessaoAtual, entrar, definirPassword, terminarSessao, cookieSessao, cookieApagar, chaveValida, bloqueado, falhou } from "./auth";
 import { lerRelatorio } from "./parse";
 import { guardarRelatorio, registarImportacao, datasDisponiveis, montarResumo, serieDiaria } from "./dados";
 import { emailResumo } from "./resumo-email";
@@ -76,6 +76,26 @@ async function importar(env: Env, dados: ArrayBuffer, nome: string, origem: stri
   }
 }
 
+/** Envio automático: o script no PC da empresa manda os Excel novos da pasta do servidor. */
+async function importarAutomatico(req: Request, env: Env): Promise<Response> {
+  const ip = ipDe(req);
+  if (await bloqueado(env.DB, `imp:${ip}`)) return json({ erro: "Demasiadas tentativas" }, 429);
+  const chave = await chaveValida(env.DB, req);
+  if (!chave) {
+    await falhou(env.DB, `imp:${ip}`);   // contador próprio: não bloqueia o login de quem está na mesma rede
+    return json({ erro: "Chave inválida" }, 401);
+  }
+  let form: FormData;
+  try { form = await req.formData(); } catch { return json({ erro: "Pedido inválido" }, 400); }
+  const out = [];
+  for (const f of form.getAll("ficheiros")) {
+    if (typeof f === "string") continue;
+    if (!eExcel(f.name)) { out.push({ ok: false, ficheiro: f.name, mensagem: "Não é um ficheiro Excel" }); continue; }
+    out.push(await importar(env, await f.arrayBuffer(), f.name, "pasta", `${chave} (${req.headers.get("x-computador") ?? "?"})`.slice(0, 80)));
+  }
+  return json(out);
+}
+
 async function api(req: Request, env: Env, url: URL, eu: string): Promise<Response> {
   const p = url.pathname;
   if (p === "/api/eu") return json({ nome: eu });
@@ -110,6 +130,7 @@ async function api(req: Request, env: Env, url: URL, eu: string): Promise<Respon
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
+    if (url.pathname === "/api/importar" && req.method === "POST") return importarAutomatico(req, env);
     const login = await rotasLogin(req, env, url);
     if (login) return login;
     const eu = await sessaoAtual(env.DB, req);

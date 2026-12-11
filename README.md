@@ -42,3 +42,15 @@ Os testes com os Excel reais esperam os ficheiros `SAM_2026.xls`, `SAM_2025.xls`
 
 - A biblioteca `xlsx` vem do npm (0.18.5). A SheetJS publica versões mais recentes só no CDN deles (`https://cdn.sheetjs.com`); convém trocar para essa quando possível. Como só aceitamos ficheiros de remetentes autorizados e de quem tem login, o risco é baixo.
 - Os Excel e os dados de vendas são confidenciais: não os ponhas no repositório (`.gitignore` já exclui `*.xls`).
+
+## Envio automático a partir de uma pasta (PC da empresa)
+
+A pasta `envio-automatico/` tem um script PowerShell (`enviar-excel.ps1`) e um instalador (`instalar.bat`)
+para um PC Windows da empresa. A tarefa agendada corre de hora a hora e envia os Excel novos ou alterados
+de uma pasta do servidor para `POST /api/importar`, com o cabeçalho `Authorization: Bearer <chave>`.
+As instruções para quem instala estão em `envio-automatico/LEIA-ME.md`.
+
+Criar uma chave: gerar um valor aleatório longo, pôr `CHAVE=<valor>` no `config.txt` do pacote e guardar
+só o SHA-256 (base64) na base de dados:
+`INSERT INTO chaves_importacao (hash, descricao) VALUES ('<sha256 base64>', 'PC Facturação');`
+Para desativar: `DELETE FROM chaves_importacao WHERE descricao = 'PC Facturação';`
