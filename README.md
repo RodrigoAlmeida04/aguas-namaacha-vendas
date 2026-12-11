@@ -17,7 +17,7 @@ Se o email falhar, os Excel podem ser carregados à mão em `/carregar.html`.
 
 ```bash
 npm install
-npx wrangler d1 execute vendas --local --file schema.sql
+npx wrangler d1 migrations apply vendas --local
 npx wrangler dev --local --var DEV:1      # DEV=1 desliga o login, só localmente
 # carregar Excel: abrir http://localhost:8787/carregar.html
 npx tsc                                    # verificação de tipos
@@ -30,9 +30,9 @@ Os testes com os Excel reais esperam os ficheiros `SAM_2026.xls`, `SAM_2025.xls`
 
 1. Conta Cloudflare e domínio na Cloudflare.
 2. `npx wrangler login`
-3. `npx wrangler d1 create vendas` e copiar o `database_id` para `wrangler.jsonc`.
-4. `npx wrangler d1 execute vendas --remote --file schema.sql`
-5. `npx wrangler deploy` e ligar o Worker ao domínio (ex.: `vendas.<domínio>`).
+3. Base D1 `vendas` criada; o `database_id` está em `wrangler.jsonc`.
+4. Workers & Pages → Import a repository, com o deploy command `npm run deploy` (aplica as migrações em `migrations/` e publica). Cada push para `main` publica de novo.
+5. Ligar o Worker ao domínio (ex.: `vendas.<domínio>`).
 6. **Login:** Zero Trust → Access → Applications → Self-hosted para `vendas.<domínio>`, política «Allow» com os emails autorizados, método «One-time PIN». Copiar o AUD tag para `ACCESS_AUD` e `<equipa>.cloudflareaccess.com` para `ACCESS_TEAM`.
 7. **Receber Excel:** Email Routing → regra `vendas@<domínio>` → «Send to a Worker» → este Worker.
 8. **Email diário:** em Email Routing, verificar os endereços de destino; preencher `RESUMO_PARA`, `RESUMO_DE` (ex.: `resumo@<domínio>`) e `SITE_URL`.
