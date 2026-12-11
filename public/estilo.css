@@ -42,6 +42,7 @@ main{padding:16px;display:flex;flex-direction:column;gap:16px;max-width:1200px;m
 .grafico.sem-dados{height:auto}
 .grafico.sem-dados canvas{display:none}
 .grafico.sem-dados .vazio{position:static;min-height:110px}
+.vazio[hidden]{display:none}
 .vazio{position:absolute;inset:0;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);font-size:14px;line-height:1.5;background:#f6f9fc;border:1px dashed var(--linha);border-radius:8px;padding:16px}
 .linha{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
 .controles{display:flex;gap:8px;flex-wrap:wrap;align-items:center}

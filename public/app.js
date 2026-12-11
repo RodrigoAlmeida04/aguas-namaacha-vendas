@@ -12,8 +12,9 @@ const curto = (v) => {
 const pct = (v) => (v == null ? 'N/A' : (v > 0 ? '+' : '') + nf2.format(v) + '%');
 const dataPT = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : '—');
 const el = (tag, txt, cls) => { const e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; };
-// Cores da marca SAM: azul-marinho (SAM / ano atual), azul médio (GES20), azul claro (ano anterior).
-const COR = { atual: '#003462', anterior: '#9fbad6', SAM: '#003462', GES20: '#4a9be0' };
+// Empresas: azul (SAM) e laranja (GES20), o par mais fácil de distinguir, também com daltonismo.
+// Anos: ano atual a azul forte, ano anterior a cinzento, para o atual sobressair.
+const COR = { atual: '#1f6fd0', anterior: '#b9c3cf', SAM: '#1f6fd0', GES20: '#f28c28' };
 
 let resumo = null;
 let graficos = {};
