@@ -1,0 +1,25 @@
+{
+  "name": "site-vendas",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261209.1",
+    "chart.js": "^4.6.3",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.173.1"
+  },
+  "dependencies": {
+    "jose": "^6.3.1",
+    "postal-mime": "^4.2.1",
+    "xlsx": "^0.18.5"
+  }
+}

@@ -1,0 +1,30 @@
+:root{--azul:#0b5cad;--fg:#1d2433;--muted:#667085;--bg:#f5f7fa;--panel:#fff;--linha:#e4e7ec;--ok:#1a7f37;--mau:#c62828;--c1:#0b5cad;--c2:#f59e0b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--fg);background:var(--bg);font-size:15px}
+.topo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;padding:16px;background:var(--panel);border-bottom:1px solid var(--linha)}
+h1{font-size:20px;margin:0}
+h2{font-size:16px;margin:0 0 4px}
+.sub,.nota,.rot{color:var(--muted);margin:0}
+.nota,.rot{font-size:13px}
+a{color:var(--azul)}
+main{padding:16px;display:flex;flex-direction:column;gap:16px;max-width:1200px;margin:0 auto}
+.cartoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.cartao{background:var(--panel);border:1px solid var(--linha);border-radius:10px;padding:16px;min-width:0}
+.grande{font-size:24px;font-weight:600;margin:6px 0;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos{color:var(--ok)}.neg{color:var(--mau)}
+.grafico{position:relative;height:300px;margin-top:8px}
+.grafico.alto{height:420px}
+.linha{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.controles{display:flex;gap:8px;flex-wrap:wrap}
+select,button,input[type=file]{font:inherit;padding:8px 10px;border:1px solid var(--linha);border-radius:8px;background:#fff}
+button{background:var(--azul);color:#fff;border:0;cursor:pointer}
+.campo{display:flex;flex-direction:column;font-size:13px;color:var(--muted);gap:4px}
+.aviso{background:#fff7e6;border:1px solid #f5c26b;padding:10px 12px;border-radius:8px;margin:0}
+.tabela-wrap{overflow-x:auto;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--linha);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:200px}
+thead th{color:var(--muted);font-weight:600;background:#fafbfc}
+tr.total td{font-weight:700}
+.resultado{margin:6px 0;padding:8px 10px;border-radius:8px;background:#eef6ee}
+.resultado.erro{background:#fdecea}

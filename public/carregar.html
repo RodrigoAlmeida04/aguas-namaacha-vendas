@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carregar Excel · Vendas</title>
+<link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+<header class="topo"><div><h1>Carregar Excel do Primavera</h1><p class="sub"><a href="/">← Voltar ao dashboard</a></p></div></header>
+<main>
+  <section class="cartao">
+    <p>Escolhe os relatórios «Vendas por Artigo» (SAM e GES20, de 1 de janeiro até ao dia). Normalmente chegam sozinhos por email; isto é só para quando for preciso carregar à mão.</p>
+    <form id="form">
+      <input type="file" id="ficheiros" name="ficheiros" accept=".xls,.xlsx" multiple required>
+      <button type="submit">Carregar</button>
+    </form>
+    <div id="resultados"></div>
+  </section>
+  <section class="cartao">
+    <h2>Últimas importações</h2>
+    <div class="tabela-wrap"><table id="hist"></table></div>
+  </section>
+</main>
+<script src="/carregar.js" defer></script>
+</body>
+</html>

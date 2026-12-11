@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b5cad">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>Vendas SAM + GES20</title>
+<link rel="stylesheet" href="/estilo.css">
+<script src="/vendor/chart.umd.min.js" defer></script>
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header class="topo">
+  <div>
+    <h1>Vendas líquidas SAM + GES20</h1>
+    <p class="sub">Valores em MT · <a href="/carregar.html">Carregar Excel</a></p>
+  </div>
+  <label class="campo">Dados até
+    <select id="data"></select>
+  </label>
+</header>
+
+<main>
+  <p id="aviso" class="aviso" hidden></p>
+
+  <section class="cartoes">
+    <div class="cartao"><p class="rot">Vendas do dia</p><p class="grande" id="kDia">—</p><p class="nota" id="kDiaNota"></p></div>
+    <div class="cartao"><p class="rot">Mês até à data</p><p class="grande" id="kMes">—</p><p class="nota" id="kMesNota"></p></div>
+    <div class="cartao"><p class="rot" id="kAcumRot">Acumulado do ano</p><p class="grande" id="kAcum">—</p><p class="nota" id="kAcumNota"></p></div>
+    <div class="cartao"><p class="rot">Variação vs. ano anterior</p><p class="grande" id="kVar">—</p><p class="nota" id="kVarNota"></p></div>
+  </section>
+
+  <section class="cartao">
+    <h2>Valor líquido por dia</h2>
+    <p class="nota">Últimos 31 dias com dados. Cada dia é a diferença entre dois envios seguidos do acumulado.</p>
+    <div class="grafico"><canvas id="gDia"></canvas></div>
+  </section>
+
+  <section class="cartao">
+    <div class="linha">
+      <h2>Produtos</h2>
+      <div class="controles">
+        <select id="pPeriodo" aria-label="Período">
+          <option value="dia">Dia</option>
+          <option value="mes">Mês</option>
+          <option value="acum" selected>Acumulado do ano</option>
+        </select>
+        <select id="pMetrica" aria-label="Métrica">
+          <option value="qtd">Quantidade</option>
+          <option value="liq">Valor líquido</option>
+        </select>
+      </div>
+    </div>
+    <p class="nota">Os 12 artigos com mais vendas no período, SAM + GES20. No acumulado compara com o mesmo período do ano anterior.</p>
+    <div class="grafico alto"><canvas id="gProd"></canvas></div>
+  </section>
+
+  <section class="cartao">
+    <div class="linha">
+      <h2>Resumo por artigo</h2>
+      <select id="tPeriodo" aria-label="Período da tabela">
+        <option value="acum" selected>Acumulado vs. ano anterior</option>
+        <option value="mes">Mês até à data</option>
+        <option value="dia">Dia</option>
+      </select>
+    </div>
+    <div class="tabela-wrap"><table id="tabela"></table></div>
+  </section>
+</main>
+</body>
+</html>

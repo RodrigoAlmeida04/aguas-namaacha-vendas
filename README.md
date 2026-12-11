@@ -1,0 +1,44 @@
+# Vendas Águas da Namaacha (SAM + GES20)
+
+Site que recebe todos os dias os relatórios «Vendas por Artigo» do Primavera (SAM e GES20), guarda o histórico e mostra um dashboard com o valor do dia, do mês, o acumulado do ano e a comparação com o ano anterior. Todas as manhãs envia um email curto com o resumo.
+
+## Como funciona
+
+1. O Marculoide exporta do Primavera, todos os dias, os relatórios «Vendas por Artigo» de 1 de janeiro até ao dia (SAM e GES20, do ano atual e do ano anterior até à mesma data) e envia-os com `vendas@<domínio>` em CC.
+2. O Cloudflare Email Routing entrega esse email ao Worker (`src/index.ts`, função `email`). Só remetentes em `REMETENTES_AUTORIZADOS` são aceites.
+3. `src/parse.ts` lê cada Excel: empresa, período, artigos (Qtd, V. Bruto, Descontos, V. Líquido) e confirma que a soma bate com o «Total Geral».
+4. Os dados ficam na base D1 (`schema.sql`). O valor do dia é a diferença entre o acumulado do dia e o do envio anterior (`src/dados.ts`). Lançamentos atrasados aparecem no dia em que entram.
+5. O dashboard (`public/`) mostra os números. Quem entra passa pelo Cloudflare Access (código por email, sem password).
+6. Às 06:00 de Maputo (04:00 UTC) o Worker envia o resumo por email (`src/resumo-email.ts`).
+
+Se o email falhar, os Excel podem ser carregados à mão em `/carregar.html`.
+
+## Desenvolvimento local
+
+```bash
+npm install
+npx wrangler d1 execute vendas --local --file schema.sql
+npx wrangler dev --local --var DEV:1      # DEV=1 desliga o login, só localmente
+# carregar Excel: abrir http://localhost:8787/carregar.html
+npx tsc                                    # verificação de tipos
+EXCEL_DIR=/pasta/com/os/xls npx vitest run # testes (os Excel reais não estão no repositório)
+```
+
+Os testes com os Excel reais esperam os ficheiros `SAM_2026.xls`, `SAM_2025.xls`, `GES20_2026.xls` e `GES20_2025.xls` em `EXCEL_DIR`.
+
+## Pôr online (Cloudflare)
+
+1. Conta Cloudflare e domínio na Cloudflare.
+2. `npx wrangler login`
+3. `npx wrangler d1 create vendas` e copiar o `database_id` para `wrangler.jsonc`.
+4. `npx wrangler d1 execute vendas --remote --file schema.sql`
+5. `npx wrangler deploy` e ligar o Worker ao domínio (ex.: `vendas.<domínio>`).
+6. **Login:** Zero Trust → Access → Applications → Self-hosted para `vendas.<domínio>`, política «Allow» com os emails autorizados, método «One-time PIN». Copiar o AUD tag para `ACCESS_AUD` e `<equipa>.cloudflareaccess.com` para `ACCESS_TEAM`.
+7. **Receber Excel:** Email Routing → regra `vendas@<domínio>` → «Send to a Worker» → este Worker.
+8. **Email diário:** em Email Routing, verificar os endereços de destino; preencher `RESUMO_PARA`, `RESUMO_DE` (ex.: `resumo@<domínio>`) e `SITE_URL`.
+9. Carregar uma vez os Excel do ano anterior, para haver comparação.
+
+## Notas
+
+- A biblioteca `xlsx` vem do npm (0.18.5). A SheetJS publica versões mais recentes só no CDN deles (`https://cdn.sheetjs.com`); convém trocar para essa quando possível. Como só aceitamos ficheiros de remetentes autorizados e de quem tem login, o risco é baixo.
+- Os Excel e os dados de vendas são confidenciais: não os ponhas no repositório (`.gitignore` já exclui `*.xls`).
