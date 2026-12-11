@@ -12,7 +12,8 @@ const curto = (v) => {
 const pct = (v) => (v == null ? 'N/A' : (v > 0 ? '+' : '') + nf2.format(v) + '%');
 const dataPT = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : '—');
 const el = (tag, txt, cls) => { const e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; };
-const COR = { atual: '#0b5cad', anterior: '#f59e0b', SAM: '#f59e0b', GES20: '#0b5cad' };
+// Cores da marca: azul do logótipo (GES20 / ano atual), verde dos montes (SAM), azul claro (ano anterior).
+const COR = { atual: '#1f5fbf', anterior: '#a9c1e8', SAM: '#2a9d3f', GES20: '#1f5fbf' };
 
 let resumo = null;
 let graficos = {};
@@ -57,6 +58,8 @@ function cartoes() {
 }
 
 function grafico(id, cfg) {
+  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+  Chart.defaults.color = '#5d6b82';
   if (graficos[id]) graficos[id].destroy();
   graficos[id] = new Chart($(id), cfg);
 }
@@ -71,7 +74,13 @@ function opcoesBase(fmtEixo, horizontal = false) {
 }
 
 async function graficoDiario() {
-  const serie = (await obter('/api/serie?ano=' + resumo.ate.slice(0, 4))).filter((s) => s.data <= resumo.ate).slice(-31);
+  const serie = (await obter('/api/serie?ano=' + resumo.ate.slice(0, 4))).filter((s) => s.data <= resumo.ate).slice(-31)
+    .filter((s) => s.SAM != null || s.GES20 != null);
+  const vazio = serie.length === 0;
+  $('#gDiaVazio').hidden = !vazio;
+  $('#gDia').style.visibility = vazio ? 'hidden' : 'visible';
+  $('#gDia').parentElement.classList.toggle('sem-dados', vazio);
+  if (vazio) { if (graficos['#gDia']) { graficos['#gDia'].destroy(); delete graficos['#gDia']; } return; }
   const o = opcoesBase(curto);
   o.scales.x.stacked = true; o.scales.y.stacked = true;
   o.plugins.tooltip = { callbacks: { label: (c) => `${c.dataset.label}: ${mt(c.parsed.y)}`, footer: (it) => 'Total: ' + mt(it.reduce((s, c) => s + c.parsed.y, 0)) } };
@@ -79,7 +88,7 @@ async function graficoDiario() {
     type: 'bar',
     data: {
       labels: serie.map((s) => dataPT(s.data).slice(0, 5)),
-      datasets: ['GES20', 'SAM'].map((e) => ({ label: e, data: serie.map((s) => s[e] ?? 0), backgroundColor: COR[e] })),
+      datasets: ['GES20', 'SAM'].map((e) => ({ label: e, data: serie.map((s) => s[e] ?? 0), backgroundColor: COR[e], borderRadius: 3, maxBarThickness: 36 })),
     },
     options: o,
   });
@@ -92,8 +101,8 @@ function graficoProdutos() {
   const ano = resumo.ate.slice(0, 4);
   const fmt = met === 'liq' ? mt : (v) => nf0.format(v);
   const nome = (l) => { const t = `${l.codigo} ${l.artigo}`.replace('Água da Namaacha Mineral Natural', 'Namaacha').replace('Água Fonte Fresca Mineral Natural', 'Fonte Fresca'); const max = innerWidth < 600 ? 16 : 34; return t.length > max ? t.slice(0, max - 1) + '…' : t; };
-  const datasets = [{ label: per === 'acum' ? ano : per === 'mes' ? 'Mês' : 'Dia', data: top.map((l) => l[per].total[met]), backgroundColor: COR.atual }];
-  if (per === 'acum') datasets.push({ label: String(Number(ano) - 1), data: top.map((l) => l.acumAnt.total[met]), backgroundColor: COR.anterior });
+  const datasets = [{ label: per === 'acum' ? ano : per === 'mes' ? 'Mês' : 'Dia', data: top.map((l) => l[per].total[met]), backgroundColor: COR.atual, borderRadius: 3 }];
+  if (per === 'acum') datasets.push({ label: String(Number(ano) - 1), data: top.map((l) => l.acumAnt.total[met]), backgroundColor: COR.anterior, borderRadius: 3 });
   const o = opcoesBase(curto, true);
   o.plugins.tooltip = { callbacks: { title: (it) => `${top[it[0].dataIndex].codigo} - ${top[it[0].dataIndex].artigo}`, label: (c) => `${c.dataset.label}: ${fmt(c.parsed.x)}` } };
   grafico('#gProd', { type: 'bar', data: { labels: top.map(nome), datasets }, options: o });
@@ -113,7 +122,10 @@ function tabela() {
   if (per === 'acum') { h2.appendChild(el('th', 'Var. Qtd')); h2.appendChild(el('th', 'Var. (%)')); }
 
   const b = t.createTBody();
-  const linhas = per === 'acum' ? resumo.linhas : resumo.linhas.filter((l) => l[per].total.qtd || l[per].total.liq);
+  const q = $('#tProcura').value.trim().toLowerCase();
+  const soVendas = $('#tSoVendas').checked;
+  const temVendas = (l) => blocos.some(([k]) => l[k].total.qtd || l[k].total.liq);
+  const linhas = resumo.linhas.filter((l) => (!soVendas || temVendas(l)) && (!q || `${l.codigo} ${l.artigo}`.toLowerCase().includes(q)));
   const linha = (rotulo, l, total) => {
     const tr = b.insertRow(); if (total) tr.className = 'total';
     tr.appendChild(el('td', rotulo));
@@ -158,6 +170,8 @@ async function iniciar() {
   $('#pPeriodo').addEventListener('change', graficoProdutos);
   $('#pMetrica').addEventListener('change', graficoProdutos);
   $('#tPeriodo').addEventListener('change', tabela);
+  $('#tProcura').addEventListener('input', tabela);
+  $('#tSoVendas').addEventListener('change', tabela);
   await carregar(datas[0]);
 }
 iniciar();

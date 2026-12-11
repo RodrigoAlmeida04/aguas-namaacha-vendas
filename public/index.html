@@ -3,38 +3,47 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b5cad">
+<meta name="theme-color" content="#003271">
 <link rel="manifest" href="/manifest.webmanifest">
-<title>Vendas SAM + GES20</title>
+<link rel="icon" type="image/png" href="/img/favicon.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<title>Vendas · Água da Namaacha</title>
 <link rel="stylesheet" href="/estilo.css">
 <script src="/vendor/chart.umd.min.js" defer></script>
 <script src="/app.js" defer></script>
 </head>
 <body>
 <header class="topo">
-  <div>
-    <h1>Vendas líquidas SAM + GES20</h1>
-    <p class="sub">Valores em MT · <a href="/carregar.html">Carregar Excel</a> · <button type="button" class="sair" id="sair">Sair</button></p>
+  <div class="topo-in">
+    <a href="/" class="marca"><img class="logo" src="/img/logo-namaacha-1x.png" srcset="/img/logo-namaacha-1x.png 1x, /img/logo-namaacha.png 2x" alt="Água da Namaacha"></a>
+    <div class="titulo">
+      <h1>Vendas SAM + GES20</h1>
+      <p class="sub">Valor líquido em meticais (MT)</p>
+    </div>
+    <nav class="menu">
+      <label class="campo-data">Dados até
+        <select id="data"></select>
+      </label>
+      <a href="/carregar.html">Carregar Excel</a>
+      <button type="button" class="sair" id="sair">Sair</button>
+    </nav>
   </div>
-  <label class="campo">Dados até
-    <select id="data"></select>
-  </label>
 </header>
 
 <main>
   <p id="aviso" class="aviso" hidden></p>
 
   <section class="cartoes">
-    <div class="cartao"><p class="rot">Vendas do dia</p><p class="grande" id="kDia">—</p><p class="nota" id="kDiaNota"></p></div>
-    <div class="cartao"><p class="rot">Mês até à data</p><p class="grande" id="kMes">—</p><p class="nota" id="kMesNota"></p></div>
-    <div class="cartao"><p class="rot" id="kAcumRot">Acumulado do ano</p><p class="grande" id="kAcum">—</p><p class="nota" id="kAcumNota"></p></div>
-    <div class="cartao"><p class="rot">Variação vs. ano anterior</p><p class="grande" id="kVar">—</p><p class="nota" id="kVarNota"></p></div>
+    <div class="cartao kpi k1"><p class="rot">Vendas do dia</p><p class="grande" id="kDia">—</p><p class="nota" id="kDiaNota"></p></div>
+    <div class="cartao kpi k2"><p class="rot">Mês até à data</p><p class="grande" id="kMes">—</p><p class="nota" id="kMesNota"></p></div>
+    <div class="cartao kpi k3"><p class="rot" id="kAcumRot">Acumulado do ano</p><p class="grande" id="kAcum">—</p><p class="nota" id="kAcumNota"></p></div>
+    <div class="cartao kpi k4"><p class="rot">Variação vs. ano anterior</p><p class="grande" id="kVar">—</p><p class="nota" id="kVarNota"></p></div>
   </section>
 
   <section class="cartao">
     <h2>Valor líquido por dia</h2>
     <p class="nota">Últimos 31 dias com dados. Cada dia é a diferença entre dois envios seguidos do acumulado.</p>
-    <div class="grafico"><canvas id="gDia"></canvas></div>
+    <div class="grafico"><canvas id="gDia"></canvas><p id="gDiaVazio" class="vazio" hidden>O gráfico começa a encher a partir do segundo dia de Excels recebidos.<br>Cada barra é a diferença entre dois envios seguidos.</p></div>
   </section>
 
   <section class="cartao">
@@ -59,14 +68,19 @@
   <section class="cartao">
     <div class="linha">
       <h2>Resumo por artigo</h2>
-      <select id="tPeriodo" aria-label="Período da tabela">
-        <option value="acum" selected>Acumulado vs. ano anterior</option>
-        <option value="mes">Mês até à data</option>
-        <option value="dia">Dia</option>
-      </select>
+      <div class="controles">
+        <input type="search" id="tProcura" placeholder="Procurar artigo…" aria-label="Procurar artigo">
+        <label class="caixa"><input type="checkbox" id="tSoVendas" checked> Só artigos com vendas</label>
+        <select id="tPeriodo" aria-label="Período da tabela">
+          <option value="acum" selected>Acumulado vs. ano anterior</option>
+          <option value="mes">Mês até à data</option>
+          <option value="dia">Dia</option>
+        </select>
+      </div>
     </div>
     <div class="tabela-wrap"><table id="tabela"></table></div>
   </section>
 </main>
+<footer class="rodape">Água da Namaacha · Água Mineral Natural desde 1952 · dados dos relatórios «Vendas por Artigo» do Primavera</footer>
 </body>
 </html>

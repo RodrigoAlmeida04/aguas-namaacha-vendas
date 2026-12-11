@@ -1,39 +1,97 @@
-:root{--azul:#0b5cad;--fg:#1d2433;--muted:#667085;--bg:#f5f7fa;--panel:#fff;--linha:#e4e7ec;--ok:#1a7f37;--mau:#c62828;--c1:#0b5cad;--c2:#f59e0b}
+/* Cores da marca Água da Namaacha: azul-marinho do site, azul do logótipo, verde dos montes, ciano da água. */
+:root{
+  --marinho:#003271;--azul:#1f5fbf;--azul-escuro:#0b46c7;--verde:#2a9d3f;--ciano:#19b5e6;
+  --fg:#14213d;--muted:#5d6b82;--bg:#eef3f9;--panel:#fff;--linha:#dfe6ef;
+  --ok:#1a7f37;--mau:#c62828;--sombra:0 1px 2px rgba(0,50,113,.06),0 4px 14px rgba(0,50,113,.06)
+}
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--fg);background:var(--bg);font-size:15px}
-.topo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;padding:16px;background:var(--panel);border-bottom:1px solid var(--linha)}
 h1{font-size:20px;margin:0}
-h2{font-size:16px;margin:0 0 4px}
+h2{font-size:16px;margin:0 0 4px;color:var(--marinho)}
 .sub,.nota,.rot{color:var(--muted);margin:0}
 .nota,.rot{font-size:13px}
 a{color:var(--azul)}
+
+/* Cabeçalho azul-marinho com o logótipo, como no site da Namaacha */
+.topo{background:var(--marinho);color:#fff;border-bottom:4px solid var(--ciano)}
+.topo-in{max-width:1200px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.marca{display:block;line-height:0}
+.logo{height:64px;width:auto}
+.titulo{flex:1;min-width:180px}
+.topo h1{color:#fff;font-size:20px}
+.topo .sub{color:#c7d6ee;font-size:13px}
+.menu{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.menu a,.menu .sair{color:#fff;text-decoration:none;font-size:14px;opacity:.9}
+.menu a:hover,.menu .sair:hover{opacity:1;text-decoration:underline}
+.campo-data{display:flex;align-items:center;gap:8px;font-size:13px;color:#c7d6ee}
+.campo-data select{background:#fff;color:var(--fg);border:0}
+
 main{padding:16px;display:flex;flex-direction:column;gap:16px;max-width:1200px;margin:0 auto}
-.cartoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-.cartao{background:var(--panel);border:1px solid var(--linha);border-radius:10px;padding:16px;min-width:0}
-.grande{font-size:24px;font-weight:600;margin:6px 0;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cartoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.cartao{background:var(--panel);border:1px solid var(--linha);border-radius:12px;padding:16px;min-width:0;box-shadow:var(--sombra)}
+.kpi{border-top:4px solid var(--azul)}
+.kpi.k2{border-top-color:var(--ciano)}
+.kpi.k3{border-top-color:var(--marinho)}
+.kpi.k4{border-top-color:var(--verde)}
+.rot{text-transform:uppercase;letter-spacing:.04em;font-size:12px;font-weight:600}
+.grande{font-size:26px;font-weight:700;margin:6px 0;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--marinho)}
+.grande.pos{color:var(--ok)}.grande.neg{color:var(--mau)}
 .pos{color:var(--ok)}.neg{color:var(--mau)}
 .grafico{position:relative;height:300px;margin-top:8px}
 .grafico.alto{height:420px}
+.grafico.sem-dados{height:auto}
+.grafico.sem-dados canvas{display:none}
+.grafico.sem-dados .vazio{position:static;min-height:110px}
+.vazio{position:absolute;inset:0;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);font-size:14px;line-height:1.5;background:repeating-linear-gradient(0deg,transparent 0 59px,#f1f4f8 59px 60px);border-radius:8px;padding:16px}
 .linha{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
-.controles{display:flex;gap:8px;flex-wrap:wrap}
-select,button,input[type=file]{font:inherit;padding:8px 10px;border:1px solid var(--linha);border-radius:8px;background:#fff}
+.controles{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,button,input[type=file],input[type=search]{font:inherit;padding:8px 10px;border:1px solid var(--linha);border-radius:8px;background:#fff;color:var(--fg)}
+input[type=search]{min-width:180px}
 button{background:var(--azul);color:#fff;border:0;cursor:pointer}
+button:hover{background:var(--azul-escuro)}
+.caixa{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);cursor:pointer}
 .campo{display:flex;flex-direction:column;font-size:13px;color:var(--muted);gap:4px}
 .aviso{background:#fff7e6;border:1px solid #f5c26b;padding:10px 12px;border-radius:8px;margin:0}
-.tabela-wrap{overflow-x:auto;margin-top:8px}
-table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
-th,td{padding:6px 8px;border-bottom:1px solid var(--linha);text-align:right;white-space:nowrap}
-th:first-child,td:first-child{text-align:left;white-space:normal;min-width:200px}
-thead th{color:var(--muted);font-weight:600;background:#fafbfc}
-tr.total td{font-weight:700}
+
+/* Tabela: cabeçalho e primeira coluna fixos, linhas alternadas */
+.tabela-wrap{overflow:auto;margin-top:8px;max-height:70vh;border:1px solid var(--linha);border-radius:8px}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 9px;border-bottom:1px solid var(--linha);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:220px;position:sticky;left:0;background:inherit;z-index:1}
+thead th{color:#fff;font-weight:600;background:var(--marinho);position:sticky;top:0;z-index:2}
+thead tr:nth-child(2) th{top:31px;background:#1b4a8a}
+thead th:first-child{z-index:3;background:var(--marinho)}
+thead tr:nth-child(2) th:first-child{background:#1b4a8a}
+tbody tr{background:#fff}
+tbody tr:nth-child(even){background:#f6f9fd}
+tbody tr:hover{background:#e8f4fb}
+tr.total td{font-weight:700;background:#e6eef9;border-top:2px solid var(--marinho)}
 .resultado{margin:6px 0;padding:8px 10px;border-radius:8px;background:#eef6ee}
 .resultado.erro{background:#fdecea}
-body.entrada{min-height:100vh;display:flex;align-items:center;justify-content:center}
-body.entrada main{width:100%;max-width:380px}
-.caixa-login{display:flex;flex-direction:column;gap:14px}
-.caixa-login h1{font-size:20px}
+.rodape{text-align:center;color:var(--muted);font-size:12px;padding:8px 16px 24px}
+
+/* Entrar e definir password */
+body.entrada{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,var(--marinho) 0%,#0b3f8a 55%,#1789c4 100%);padding:16px}
+body.entrada main{width:100%;max-width:400px;padding:0}
+.caixa-login{display:flex;flex-direction:column;gap:14px;padding:0 24px 24px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.25);border:0}
+.login-logo{background:var(--marinho);margin:0 -24px 4px;padding:18px 0;display:flex;justify-content:center;border-bottom:4px solid var(--ciano)}
+.login-logo .logo{height:110px}
+.caixa-login h1{font-size:20px;color:var(--marinho)}
 .caixa-login input{font:inherit;padding:10px 12px;border:1px solid var(--linha);border-radius:8px;color:var(--fg);font-size:16px}
-.caixa-login button{padding:12px;font-size:16px}
+.caixa-login input:focus{outline:2px solid var(--ciano);border-color:transparent}
+.caixa-login button{padding:12px;font-size:16px;font-weight:600}
 .caixa-login button:disabled{opacity:.6;cursor:default}
 .erro-msg{background:#fdecea;color:var(--mau);padding:8px 10px;border-radius:8px;margin:0;font-size:14px}
-.sair{background:none;border:0;padding:0;color:var(--azul);text-decoration:underline;cursor:pointer;font-size:inherit}
+.sair{background:none;border:0;padding:0;cursor:pointer;font-size:inherit}
+.sair:hover{background:none}
+
+@media (max-width:640px){
+  .topo-in{gap:10px;padding:8px 12px}
+  .logo{height:48px}
+  .topo h1{font-size:17px}
+  .menu{width:100%;justify-content:space-between}
+  main{padding:12px}
+  .grande{font-size:22px}
+  .grafico.alto{height:380px}
+  input[type=search]{min-width:0;flex:1}
+}

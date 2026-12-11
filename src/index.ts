@@ -21,7 +21,8 @@ const eExcel = (nome: string) => /\.xlsx?$/i.test(nome);
 const MAX_BYTES = 5 * 1024 * 1024;
 
 // Páginas e ficheiros que se podem abrir sem sessão (o login e a definição de password).
-const PUBLICOS = new Set(["/login", "/login.html", "/definir", "/definir.html", "/login.js", "/definir.js", "/estilo.css", "/icone.svg", "/manifest.webmanifest", "/favicon.ico"]);
+const PUBLICOS = new Set(["/login", "/login.html", "/definir", "/definir.html", "/login.js", "/definir.js", "/estilo.css", "/manifest.webmanifest", "/favicon.ico"]);
+const ePublico = (p: string) => PUBLICOS.has(p) || p.startsWith("/img/");
 const ipDe = (req: Request) => req.headers.get("cf-connecting-ip") ?? "local";
 
 async function corpoJson(req: Request): Promise<Record<string, unknown>> {
@@ -116,14 +117,14 @@ export default {
       if (!eu) return json({ erro: "Sem sessão" }, 401);
       return api(req, env, url, eu);
     }
-    if (!eu && !PUBLICOS.has(url.pathname)) {
+    if (!eu && !ePublico(url.pathname)) {
       const destino = url.pathname === "/" ? "" : `?voltar=${encodeURIComponent(url.pathname)}`;
       return Response.redirect(`${url.origin}/login${destino}`, 302);
     }
     if (eu && (url.pathname === "/login" || url.pathname === "/login.html")) return Response.redirect(`${url.origin}/`, 302);
     const resp = await env.ASSETS.fetch(req);
     // Páginas com dados não ficam em cache partilhada.
-    if (!PUBLICOS.has(url.pathname)) {
+    if (!ePublico(url.pathname)) {
       const r = new Response(resp.body, resp);
       r.headers.set("cache-control", "private, no-store");
       return r;
