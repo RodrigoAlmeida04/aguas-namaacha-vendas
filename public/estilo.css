@@ -1,8 +1,8 @@
-/* Cores da marca Água da Namaacha: azul-marinho do site, azul do logótipo, verde dos montes, ciano da água. */
+/* Cores da marca SAM (Sociedade de Águas de Moçambique): azul-marinho do logótipo e tons de azul. */
 :root{
-  --marinho:#003271;--azul:#1f5fbf;--azul-escuro:#0b46c7;--verde:#2a9d3f;--ciano:#19b5e6;
+  --marinho:#003462;--azul:#1d5c99;--azul-escuro:#003462;--verde:#2a8c4a;--ciano:#4a9be0;
   --fg:#14213d;--muted:#5d6b82;--bg:#eef3f9;--panel:#fff;--linha:#dfe6ef;
-  --ok:#1a7f37;--mau:#c62828;--sombra:0 1px 2px rgba(0,50,113,.06),0 4px 14px rgba(0,50,113,.06)
+  --ok:#1a7f37;--mau:#c62828;--sombra:0 1px 2px rgba(0,52,98,.06),0 4px 14px rgba(0,52,98,.06)
 }
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--fg);background:var(--bg);font-size:15px}
@@ -16,7 +16,7 @@ a{color:var(--azul)}
 .topo{background:var(--marinho);color:#fff;border-bottom:4px solid var(--ciano)}
 .topo-in{max-width:1200px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .marca{display:block;line-height:0}
-.logo{height:64px;width:auto}
+.logo{height:52px;width:auto}
 .titulo{flex:1;min-width:180px}
 .topo h1{color:#fff;font-size:20px}
 .topo .sub{color:#c7d6ee;font-size:13px}
@@ -42,7 +42,7 @@ main{padding:16px;display:flex;flex-direction:column;gap:16px;max-width:1200px;m
 .grafico.sem-dados{height:auto}
 .grafico.sem-dados canvas{display:none}
 .grafico.sem-dados .vazio{position:static;min-height:110px}
-.vazio{position:absolute;inset:0;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);font-size:14px;line-height:1.5;background:repeating-linear-gradient(0deg,transparent 0 59px,#f1f4f8 59px 60px);border-radius:8px;padding:16px}
+.vazio{position:absolute;inset:0;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);font-size:14px;line-height:1.5;background:#f6f9fc;border:1px dashed var(--linha);border-radius:8px;padding:16px}
 .linha{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
 .controles{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 select,button,input[type=file],input[type=search]{font:inherit;padding:8px 10px;border:1px solid var(--linha);border-radius:8px;background:#fff;color:var(--fg)}
@@ -59,9 +59,9 @@ table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;font-v
 th,td{padding:7px 9px;border-bottom:1px solid var(--linha);text-align:right;white-space:nowrap}
 th:first-child,td:first-child{text-align:left;white-space:normal;min-width:220px;position:sticky;left:0;background:inherit;z-index:1}
 thead th{color:#fff;font-weight:600;background:var(--marinho);position:sticky;top:0;z-index:2}
-thead tr:nth-child(2) th{top:31px;background:#1b4a8a}
+thead tr:nth-child(2) th{top:31px;background:#1d5c99}
 thead th:first-child{z-index:3;background:var(--marinho)}
-thead tr:nth-child(2) th:first-child{background:#1b4a8a}
+thead tr:nth-child(2) th:first-child{background:#1d5c99}
 tbody tr{background:#fff}
 tbody tr:nth-child(even){background:#f6f9fd}
 tbody tr:hover{background:#e8f4fb}
@@ -71,11 +71,11 @@ tr.total td{font-weight:700;background:#e6eef9;border-top:2px solid var(--marinh
 .rodape{text-align:center;color:var(--muted);font-size:12px;padding:8px 16px 24px}
 
 /* Entrar e definir password */
-body.entrada{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,var(--marinho) 0%,#0b3f8a 55%,#1789c4 100%);padding:16px}
+body.entrada{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,var(--marinho) 0%,#0d4a80 60%,#2b74b8 100%);padding:16px}
 body.entrada main{width:100%;max-width:400px;padding:0}
 .caixa-login{display:flex;flex-direction:column;gap:14px;padding:0 24px 24px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.25);border:0}
-.login-logo{background:var(--marinho);margin:0 -24px 4px;padding:18px 0;display:flex;justify-content:center;border-bottom:4px solid var(--ciano)}
-.login-logo .logo{height:110px}
+.login-logo{background:var(--marinho);margin:0 -24px 4px;padding:26px 0;display:flex;justify-content:center;border-bottom:4px solid var(--ciano)}
+.login-logo .logo{height:84px}
 .caixa-login h1{font-size:20px;color:var(--marinho)}
 .caixa-login input{font:inherit;padding:10px 12px;border:1px solid var(--linha);border-radius:8px;color:var(--fg);font-size:16px}
 .caixa-login input:focus{outline:2px solid var(--ciano);border-color:transparent}
@@ -87,7 +87,7 @@ body.entrada main{width:100%;max-width:400px;padding:0}
 
 @media (max-width:640px){
   .topo-in{gap:10px;padding:8px 12px}
-  .logo{height:48px}
+  .logo{height:40px}
   .topo h1{font-size:17px}
   .menu{width:100%;justify-content:space-between}
   main{padding:12px}

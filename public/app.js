@@ -12,8 +12,8 @@ const curto = (v) => {
 const pct = (v) => (v == null ? 'N/A' : (v > 0 ? '+' : '') + nf2.format(v) + '%');
 const dataPT = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : '—');
 const el = (tag, txt, cls) => { const e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; };
-// Cores da marca: azul do logótipo (GES20 / ano atual), verde dos montes (SAM), azul claro (ano anterior).
-const COR = { atual: '#1f5fbf', anterior: '#a9c1e8', SAM: '#2a9d3f', GES20: '#1f5fbf' };
+// Cores da marca SAM: azul-marinho (SAM / ano atual), azul médio (GES20), azul claro (ano anterior).
+const COR = { atual: '#003462', anterior: '#9fbad6', SAM: '#003462', GES20: '#4a9be0' };
 
 let resumo = null;
 let graficos = {};
