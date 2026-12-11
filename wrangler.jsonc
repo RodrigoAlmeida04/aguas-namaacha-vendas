@@ -13,7 +13,7 @@
   "triggers": { "crons": ["0 4 * * *"] },
   "vars": {
     "REMETENTES_AUTORIZADOS": "malfeu@ges20.co.mz,jalmeida@sam.co.mz",
-    "RESUMO_PARA": "jalmeida@sam.co.mz",
+    "RESUMO_PARA": "",
     "RESUMO_DE": "resumo@vendas-namaacha.com",
     "SITE_URL": "https://vendas-namaacha.com",
     "ACCESS_TEAM": "tight-hat-b62c.cloudflareaccess.com",
